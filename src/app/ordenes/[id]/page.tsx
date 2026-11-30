@@ -52,8 +52,8 @@ export default async function OrdenDetalle({ params, searchParams }: { params: P
                 </div>
             </div>
             {sp.cerrada && <p style={{ color: '#4ade80' }}>✓ Orden terminada{puntos ? ` · se acreditaron ${puntos.puntos} puntos al cliente` : ''}. El aviso al cliente va por mail y por WhatsApp (cartel de arriba).</p>}
-            {sp.avisar === 'recibimos' && abierta && <p style={{ color: '#60a5fa' }}>✓ Orden abierta. Ahora completá los servicios, aceites y fotos con <b>Completar datos y fotos</b>, y al final tomá la firma.</p>}
-            {sp.completada && <p style={{ color: '#4ade80' }}>✓ Datos de la orden guardados. Falta la firma y terminar.</p>}
+            {sp.avisar === 'recibimos' && abierta && <p style={{ color: '#60a5fa' }}>✓ Orden abierta. Ahora completá los servicios, aceites y fotos con <b>Completar datos y fotos</b>, y la firma del cliente, todo en la misma pantalla.</p>}
+            {sp.completada && <p style={{ color: '#4ade80' }}>{o.firma_cliente ? '✓ Datos y firma guardados. Falta completar los datos de salida y terminar la orden.' : '✓ Datos de la orden guardados. Falta la firma y terminar.'}</p>}
             {sp.duplicada && <p style={{ color: '#fbbf24' }}>Este vehículo ya tenía una orden abierta: estás viendo esa.</p>}
             {sp.aviso && <p style={{ color: '#fbbf24' }}>⚠️ {sp.aviso}</p>}
 

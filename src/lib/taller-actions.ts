@@ -99,8 +99,14 @@ export async function completarOrdenAction(id: number, formData: FormData): Prom
             d.hora_estimada_fin, d.observaciones_tecnicas, d.complementos_adicionales, d.checklist, id);
     let err = '';
     try { await adjuntarFotos(formData, id, ses.id); } catch (e: any) { err = e.message || 'No se pudo guardar un archivo'; }
+    // La firma del cliente se toma en esta misma pantalla (si vino dibujada)
+    const png = dataUrlAPng(String(formData.get('firma_cliente') || ''));
+    if (png) {
+        const aid = guardarBuffer(png, 'png', 'image/png', 'firma.png', 'firma', { ordenId: id }, ses.id);
+        db.prepare('UPDATE ordenes_trabajo SET firma_cliente = ?, firma_at = ? WHERE id = ?').run(`/api/archivos/${aid}`, new Date().toISOString(), id);
+    }
     revalidatePath('/ordenes'); revalidatePath(`/ordenes/${id}`);
-    redirect(`/ordenes/${id}?completada=1${err ? `&aviso=${encodeURIComponent(err)}` : ''}#firma`);
+    redirect(`/ordenes/${id}?completada=1${png ? '&firmada=1' : ''}${err ? `&aviso=${encodeURIComponent(err)}` : ''}#${png ? 'cierre' : 'firma'}`);
 }
 
 /** Edición de datos de una orden (queda registrada quién y por qué). */

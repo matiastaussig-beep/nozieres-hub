@@ -5,6 +5,7 @@ import { ArrowLeft, Save } from 'lucide-react';
 import Link from 'next/link';
 import SearchableSelect from '@/components/SearchableSelect';
 import FotoCapture from '@/components/FotoCapture';
+import SignatureCanvas from '@/components/SignatureCanvas';
 
 interface Vehiculo {
     id: number;
@@ -382,6 +383,15 @@ export default function OrdenForm({ vehiculos, onSubmit, initialData, sucursalId
                 <label htmlFor="archivos" style={{ color: 'var(--accent)', fontWeight: 600, display: 'block', marginBottom: '0.5rem' }}>Archivos Adjuntos (Documentos extras o PDF, Fotos, etc.)</label>
                 <input type="file" id="archivos" name="archivos" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style={{ color: 'var(--text-muted)' }} />
             </div>
+
+            {/* FIRMA DEL CLIENTE: en la misma pantalla donde el técnico carga el trabajo */}
+            {completar && (
+                <div style={{ background: 'rgba(245, 180, 0, 0.05)', padding: '1.2rem', borderRadius: 'var(--radius-md)', border: '1px solid rgba(245, 180, 0, 0.3)' }}>
+                    <h3 style={{ borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem', marginBottom: '.6rem', color: 'var(--accent)' }}>✍️ Firma del cliente</h3>
+                    <p style={{ fontSize: '.8rem', color: 'var(--text-muted)', marginBottom: '.8rem' }}>Con el trabajo ya cargado, el cliente firma acá con el dedo (o lápiz): declara que se le explicó el trabajo, los productos usados y las observaciones, y que recibe su vehículo conforme. Si todavía no está, podés guardar sin firma y firmar después en la orden.</p>
+                    <SignatureCanvas />
+                </div>
+            )}
 
             {/* SECCIÓN DE AUDITORÍA (Solo en edición) */}
             {isEditing && (
