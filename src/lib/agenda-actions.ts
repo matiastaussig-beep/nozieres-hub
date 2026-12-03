@@ -30,8 +30,9 @@ export async function crearTurnoAction(formData: FormData): Promise<void> {
                 const dni = String(formData.get('nuevo_dni') || '').trim() || null;
                 const email = String(formData.get('nuevo_email') || '').trim() || null;
                 const cid = Number(db.prepare('INSERT INTO clientes (nombre, dni, telefono, email) VALUES (?,?,?,?)').run(nombre, dni, telefono, email).lastInsertRowid);
-                const vid = Number(db.prepare('INSERT INTO vehiculos (patente, marca, modelo, cliente_id, tipo_vehiculo) VALUES (?,?,?,?,?)')
-                    .run(patente, String(formData.get('nuevo_marca') || '').trim() || null, String(formData.get('nuevo_modelo') || '').trim() || null, cid, String(formData.get('nuevo_tipo') || 'Auto')).lastInsertRowid);
+                const vid = Number(db.prepare('INSERT INTO vehiculos (patente, marca, modelo, anio, cliente_id, tipo_vehiculo) VALUES (?,?,?,?,?,?)')
+                    .run(patente, String(formData.get('nuevo_marca') || '').trim().toUpperCase() || null, String(formData.get('nuevo_modelo') || '').trim().toUpperCase() || null,
+                        (() => { const a = parseInt(String(formData.get('nuevo_anio') || ''), 10); return a >= 1950 && a <= 2035 ? a : null; })(), cid, String(formData.get('nuevo_tipo') || 'Auto')).lastInsertRowid);
                 db.prepare("INSERT INTO vehiculo_propietarios (vehiculo_id, cliente_id, desde, motivo) VALUES (?, ?, date('now','-3 hours'), 'alta')").run(vid, cid);
                 vehiculo_id = vid;
             })();
