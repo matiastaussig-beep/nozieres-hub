@@ -79,7 +79,14 @@ export async function cancelarTurnoAction(turnoId: number): Promise<void> {
     const ses = await requirePermiso('agenda.editar');
     const t = db.prepare('SELECT sucursal_id, estado, fecha FROM turnos WHERE id = ?').get(turnoId) as any;
     if (!t || !puedeVerSucursal(ses, t.sucursal_id)) throw new Error('Turno no encontrado');
-    if (t.estado === 'en_espera') db.prepare('DELETE FROM turnos WHERE id = ?').run(turnoId);   // sólo los que aún no empezaron
+    if (t.estado === 'en_espera') {   // sólo los que aún no empezaron
+        db.transaction(() => {
+            // el aviso de confirmación que todavía no salió ya no corresponde
+            db.prepare("DELETE FROM mensajes WHERE clave_unica = ? AND estado IN ('pendiente','manual')").run(`turno:${turnoId}`);
+            db.prepare('DELETE FROM archivos WHERE turno_id = ? AND orden_id IS NULL').run(turnoId);
+            db.prepare('DELETE FROM turnos WHERE id = ?').run(turnoId);
+        })();
+    }
     revalidatePath('/agenda');
     redirect(`/agenda?fecha=${t.fecha}`);
 }
