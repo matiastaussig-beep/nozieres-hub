@@ -22,10 +22,10 @@ export function datosPortalCliente(token: string) {
     if (!c) return null;
     const puntos = (db.prepare('SELECT puntos_acumulados p FROM puntos_clientes WHERE cliente_id = ?').get(c.id) as { p: number } | undefined)?.p ?? 0;
     const movimientos = db.prepare('SELECT fecha, puntos, concepto FROM puntos_historial WHERE cliente_id = ? ORDER BY id DESC LIMIT 15').all(c.id) as { fecha: string; puntos: number; concepto: string }[];
-    const props = db.prepare(`SELECT p.*, v.patente, v.marca, v.modelo, v.anio, v.cert_token FROM vehiculo_propietarios p JOIN vehiculos v ON v.id = p.vehiculo_id
+    const props = db.prepare(`SELECT p.*, v.patente, v.marca, v.modelo, v.anio, v.tipo_vehiculo, v.cert_token FROM vehiculo_propietarios p JOIN vehiculos v ON v.id = p.vehiculo_id
         WHERE p.cliente_id = ? ORDER BY p.hasta IS NOT NULL, p.desde DESC`).all(c.id) as any[];
     const vehiculos = props.map(p => ({
-        vehiculo_id: p.vehiculo_id as number, patente: p.patente as string, marca: p.marca as string | null, modelo: p.modelo as string | null, anio: p.anio as number | null,
+        vehiculo_id: p.vehiculo_id as number, patente: p.patente as string, marca: p.marca as string | null, modelo: p.modelo as string | null, anio: p.anio as number | null, tipo: p.tipo_vehiculo as string | null,
         actual: !p.hasta, desde: p.desde as string, hasta: p.hasta as string | null, cert_token: p.cert_token as string | null,
         // El titular actual ve TODA la historia del dominio; un titular anterior sólo ve la de su período
         historial: p.hasta ? historialVehiculo(p.vehiculo_id, p.desde, p.hasta) : historialVehiculo(p.vehiculo_id),

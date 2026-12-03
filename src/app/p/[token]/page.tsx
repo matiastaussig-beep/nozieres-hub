@@ -36,7 +36,8 @@ export default async function Portal({ params }: { params: Promise<{ token: stri
                     <section key={`${v.vehiculo_id}-${v.desde}`} className="card" style={{ marginBottom: '1rem' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: 8 }}>
                             <div><div style={{ fontSize: '1.3rem', fontWeight: 800, letterSpacing: 1 }}>{v.patente}</div>
-                                <div style={{ color: '#9ca3af', fontSize: '.9rem' }}>{[v.marca, v.modelo, v.anio].filter(Boolean).join(' ')}</div>
+                                <div style={{ color: '#9ca3af', fontSize: '.9rem' }}>{[v.marca, v.modelo, v.anio].filter(Boolean).join(' ')}{v.tipo ? ` · ${v.tipo}` : ''}</div>
+                                {v.actual && <div style={{ fontSize: '.78rem', color: '#9ca3af' }}>Titular: {d.cliente.nombre} · desde {fechaCorta(v.desde)}{v.historial[0]?.km ? ` · último km registrado: ${v.historial[0].km.toLocaleString('es-AR')}` : ''}</div>}
                                 {!v.actual && <div style={{ fontSize: '.78rem', color: '#fbbf24' }}>Ya no es tuyo (hasta {fechaCorta(v.hasta)}). Se muestra sólo el historial de tu período.</div>}</div>
                             {cert && <div style={{ textAlign: 'center' }}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={cert} alt="QR certificado" width={80} height={80} style={{ background: '#fff', borderRadius: 6 }} /><div style={{ fontSize: '.65rem', color: '#9ca3af' }}>Certificado</div></div>}
                         </div>
