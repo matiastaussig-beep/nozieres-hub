@@ -1,6 +1,7 @@
 import { getDashboardStats } from '@/lib/estadisticas';
 import { Activity, Clock, Users, Trophy, ChevronRight, ChevronLeft, Calendar, Car, FileText, GraduationCap, UserPlus, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import Link from 'next/link';
+import AutoRefresh from '@/components/AutoRefresh';
 import { requireSesion, sucursalesVisibles } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import db from '@/lib/db';
@@ -66,6 +67,7 @@ export default async function Home(props: { searchParams?: Promise<{ mes?: strin
 
   return (
     <main className="main-container" style={{ alignItems: 'flex-start', justifyContent: 'flex-start' }}>
+            <AutoRefresh />
 
       <div className="card-grid" style={{ marginBottom: '1rem' }}>
         <Link href="/ordenes?estado=en_proceso" className="card"><div style={{ color: 'var(--text-muted)', fontSize: '.8rem' }}>Órdenes en proceso ahora</div><div style={{ fontSize: '2rem', fontWeight: 800, color: '#60a5fa' }}>{abiertas}</div></Link>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AutoRefresh from '@/components/AutoRefresh';
 import BotonRechazar from '@/components/BotonRechazar';
 import { PlusCircle, ChevronLeft, ChevronRight, FileText, Play, Clock, Car } from 'lucide-react';
 import { recibirTurnoAction } from '@/lib/taller-actions';
@@ -41,6 +42,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
 
     return (
         <main className="main-container" style={{ alignItems: 'flex-start', justifyContent: 'flex-start', gap: '1rem' }}>
+            <AutoRefresh />
             {avisoTurno && <AvisoWhatsApp mensajeId={avisoTurno.id} destino={avisoTurno.destino} cuerpo={avisoTurno.cuerpo} titulo="Confirmale el turno al cliente" />}
             {avisosPendientes > 0 && (
                 <Link href="/mensajes" className="card" style={{ width: '100%', borderColor: '#f59e0b', display: 'flex', alignItems: 'center', gap: '.8rem' }}>

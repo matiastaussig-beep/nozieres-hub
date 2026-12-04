@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AutoRefresh from '@/components/AutoRefresh';
 import { PlusCircle, FileText, Edit, Clock, ChevronLeft, ChevronRight, Eye, CheckCircle2, PackageSearch } from 'lucide-react';
 import SearchInput from '@/components/SearchInput';
 import { requireSesion, sucursalesVisibles, can } from '@/lib/auth';
@@ -19,6 +20,7 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Prom
 
     return (
         <main className="main-container" style={{ alignItems: 'flex-start', justifyContent: 'flex-start' }}>
+            <AutoRefresh />
             <div className="page-header" style={{ width: '100%' }}>
                 <div>
                     <h1 className="page-title">Órdenes de trabajo</h1>

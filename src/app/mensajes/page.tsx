@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AutoRefresh from '@/components/AutoRefresh';
 import db from '@/lib/db';
 import { requireSesion, sucursalesVisibles } from '@/lib/auth';
 import { marcarMensajeAction } from '@/lib/mensajes-actions';
@@ -20,6 +21,7 @@ export default async function MensajesPage({ searchParams }: { searchParams: Pro
     const tab = (e: string, label: string) => <Link key={e} href={`/mensajes?estado=${e}`} className="btn-primary" style={{ background: estado === e ? undefined : 'var(--glass-bg)', color: estado === e ? undefined : 'white', border: '1px solid var(--glass-border)', padding: '.35rem .9rem', fontSize: '.85rem' }}>{label}{e !== 'todos' ? ` (${n(e)})` : ''}</Link>;
     return (
         <main className="main-container" style={{ alignItems: 'flex-start', justifyContent: 'flex-start', gap: '1rem' }}>
+            <AutoRefresh />
             <div className="page-header" style={{ width: '100%' }}><div><h1 className="page-title">Mensajes a clientes</h1>
                 <p className="app-subtitle" style={{ marginBottom: 0 }}>
                     {waConfigurado() ? 'WhatsApp automático activo.' : 'WhatsApp automático sin configurar: los mensajes quedan acá listos para mandar con un clic.'} {smtpConfigurado() ? 'Email activo.' : 'Email sin configurar.'}
