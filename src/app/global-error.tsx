@@ -1,7 +1,16 @@
 'use client';
 
 // Último respaldo: falla en el armado general de la página.
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+import { useEffect } from 'react';
+
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+    useEffect(() => {
+        const vieja = /ChunkLoadError|Loading chunk|Loading CSS chunk|Failed to fetch dynamically imported|Importing a module script failed/i.test(`${error?.name} ${error?.message}`);
+        try {
+            const ult = Number(sessionStorage.getItem('recarga_auto') || 0);
+            if (vieja && Date.now() - ult > 60000) { sessionStorage.setItem('recarga_auto', String(Date.now())); window.location.reload(); }
+        } catch { /* */ }
+    }, [error]);
     return (
         <html lang="es">
             <body style={{ fontFamily: 'system-ui, sans-serif', background: '#0b0f19', color: '#fff', display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', margin: 0, padding: '1rem' }}>

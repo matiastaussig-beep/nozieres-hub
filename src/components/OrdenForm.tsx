@@ -6,6 +6,7 @@ import Link from 'next/link';
 import SearchableSelect from '@/components/SearchableSelect';
 import FotoCapture from '@/components/FotoCapture';
 import SignatureCanvas from '@/components/SignatureCanvas';
+import Borrador from '@/components/Borrador';
 
 interface Vehiculo {
     id: number;
@@ -92,6 +93,7 @@ export default function OrdenForm({ vehiculos, onSubmit, initialData, sucursalId
 
     return (
         <form action={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+            {initialData?.id ? <Borrador clave={`orden-${initialData.id}-${completar ? 'completar' : 'editar'}`} /> : null}
             <input type="hidden" name="sucursal_id" value={sucursalId ?? ""} />
             {turno && <input type="hidden" name="turno_id" value={turno.id} />}
 

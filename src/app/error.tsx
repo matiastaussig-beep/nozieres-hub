@@ -3,7 +3,15 @@ import { useEffect } from 'react';
 
 // Pantalla de respaldo: si algo falla al guardar o al abrir una página, nunca queda en blanco.
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-    useEffect(() => { console.error(error); }, [error]);
+    useEffect(() => {
+        console.error(error);
+        // Si el navegador quedó con una versión vieja del sistema (después de una actualización), se recarga una sola vez.
+        const vieja = /ChunkLoadError|Loading chunk|Loading CSS chunk|Failed to fetch dynamically imported|Importing a module script failed/i.test(`${error?.name} ${error?.message}`);
+        try {
+            const ult = Number(sessionStorage.getItem('recarga_auto') || 0);
+            if (vieja && Date.now() - ult > 60000) { sessionStorage.setItem('recarga_auto', String(Date.now())); window.location.reload(); }
+        } catch { /* */ }
+    }, [error]);
     return (
         <main className="main-container" style={{ alignItems: 'center', justifyContent: 'center' }}>
             <div className="card" style={{ maxWidth: 520, width: '100%', display: 'flex', flexDirection: 'column', gap: '.9rem' }}>
