@@ -8,6 +8,7 @@ export default function AutoRefresh({ segundos = 30 }: { segundos?: number }) {
     const router = useRouter();
     const [hora, setHora] = useState('');
     const ultimo = useRef(0);
+    const ultimoTipeo = useRef(0);
 
     useEffect(() => {
         const ahora = () => new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
@@ -20,8 +21,12 @@ export default function AutoRefresh({ segundos = 30 }: { segundos?: number }) {
             const tag = el.tagName;
             return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
         };
+        // Si alguien tocó o escribió en la pantalla hace menos de 2 minutos, no se refresca (para no perder lo cargado).
+        const marcar = () => { ultimoTipeo.current = Date.now(); };
+        document.addEventListener('input', marcar, true);
+        document.addEventListener('change', marcar, true);
         const refrescar = () => {
-            if (document.hidden || escribiendo()) return;
+            if (document.hidden || escribiendo() || Date.now() - ultimoTipeo.current < 120000) return;
             router.refresh();
             ultimo.current = Date.now();
             setHora(ahora());
@@ -34,6 +39,8 @@ export default function AutoRefresh({ segundos = 30 }: { segundos?: number }) {
         window.addEventListener('focus', alVolver);
         return () => {
             clearInterval(timer);
+            document.removeEventListener('input', marcar, true);
+            document.removeEventListener('change', marcar, true);
             document.removeEventListener('visibilitychange', alVolver);
             window.removeEventListener('focus', alVolver);
         };

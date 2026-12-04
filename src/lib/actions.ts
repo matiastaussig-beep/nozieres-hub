@@ -3,7 +3,7 @@
 import db from './db';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { requirePermiso } from './auth';
+import { requirePermiso, requireSesion } from './auth';
 import fs from 'fs';
 import path from 'path';
 
@@ -265,6 +265,7 @@ export interface OrdenTrabajo {
 }
 
 export async function getVehiculoByPatente(patente: string): Promise<(Vehiculo & { cliente_dni?: string; cliente_telefono?: string; cliente_email?: string }) | null> {
+    await requireSesion('ordenes.ver');
     const stmt = db.prepare(`
         SELECT v.*, c.nombre as cliente_nombre, c.dni as cliente_dni, c.telefono as cliente_telefono, c.email as cliente_email
         FROM vehiculos v
