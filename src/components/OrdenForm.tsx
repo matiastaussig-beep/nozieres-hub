@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { ArrowLeft, Save } from 'lucide-react';
 import Link from 'next/link';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -48,6 +48,10 @@ interface OrdenTrabajo {
 interface TurnoPre { id: number; vehiculo_id: number | null; tecnico: string | null; presupuesto_nro: string | null; motivo: string | null }
 
 export default function OrdenForm({ vehiculos, onSubmit, initialData, sucursalId, tecnicos: listaTecnicos = [], turno, completar = false }: { vehiculos: Vehiculo[], onSubmit: (formData: FormData) => Promise<void>, initialData?: OrdenTrabajo, sucursalId?: number | null, tecnicos?: string[], turno?: TurnoPre | null, completar?: boolean }) {
+    // Próximo service: se completa solo con el kilometraje + 10.000 (en el 95% de las órdenes es así); si el técnico lo cambia a mano, se respeta
+    const [km, setKm] = useState<string>(String(initialData?.kilometraje || ''));
+    const [proxKm, setProxKm] = useState<string>(String(initialData?.proximo_servicio_km || ''));
+    const proxManual = useRef<boolean>(!!initialData?.proximo_servicio_km);
     const isEditing = !!initialData && !completar;
     const [selectedVehiculoId, setSelectedVehiculoId] = useState(initialData?.vehiculo_id.toString() || turno?.vehiculo_id?.toString() || '');
     // Parseo de campos JSON
@@ -124,11 +128,14 @@ export default function OrdenForm({ vehiculos, onSubmit, initialData, sucursalId
                     </div>
                     <div className="form-group">
                         <label htmlFor="kilometraje" style={{ color: 'var(--text-main)', fontWeight: 500 }}>Kilometraje Actual</label>
-                        <input type="number" id="kilometraje" name="kilometraje" className="form-input" placeholder="Ej: 154000" defaultValue={initialData?.kilometraje || ''} />
+                        <input type="number" id="kilometraje" name="kilometraje" className="form-input" placeholder="Ej: 154000" value={km}
+                            onChange={e => { const v = e.target.value; setKm(v); const n = Number(v); if (!proxManual.current) setProxKm(n > 0 ? String(n + 10000) : ''); }} />
                     </div>
                     <div className="form-group" style={{ background: 'rgba(255, 215, 0, 0.05)', padding: '0.8rem', borderRadius: 'var(--radius-md)' }}>
                         <label htmlFor="proximo_servicio_km" style={{ color: 'var(--accent)', fontWeight: 600 }}>Próximo Service (KM)</label>
-                        <input type="number" id="proximo_servicio_km" name="proximo_servicio_km" className="form-input" placeholder="Ej: 164000" style={{ marginBottom: 0 }} defaultValue={initialData?.proximo_servicio_km || ''} />
+                        <input type="number" id="proximo_servicio_km" name="proximo_servicio_km" className="form-input" placeholder="Ej: 164000" style={{ marginBottom: 0 }} value={proxKm}
+                            onChange={e => { proxManual.current = e.target.value !== ''; setProxKm(e.target.value); }} />
+                        {proxKm && !proxManual.current && <div style={{ fontSize: '.75rem', color: 'var(--text-muted)', marginTop: 4 }}>Calculado solo (+10.000 km). Podés cambiarlo.</div>}
                     </div>
                 </div>
             </div>
