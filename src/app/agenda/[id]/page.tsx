@@ -36,10 +36,15 @@ export default async function TurnoDetalle({ params, searchParams }: { params: P
             <div className="card" style={{ width: '100%' }}>
                 <h3 style={{ marginBottom: '.6rem' }}>Presupuesto en PDF</h3>
                 {pdfs.length ? pdfs.map(p => (
-                    <details key={p.id} open style={{ marginBottom: '.6rem' }}>
-                        <summary><a href={`/api/archivos/${p.id}`} target="_blank" style={{ color: 'var(--accent)' }}>{p.nombre || 'presupuesto.pdf'}</a></summary>
-                        <iframe src={`/api/archivos/${p.id}`} title="Presupuesto" style={{ width: '100%', height: 520, border: '1px solid var(--glass-border)', borderRadius: 8, background: '#fff' }} />
-                    </details>
+                    <div key={p.id} style={{ marginBottom: '.8rem' }}>
+                        <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '.4rem' }}>
+                            <b style={{ fontSize: '.9rem' }}>{p.nombre || 'presupuesto.pdf'}</b>
+                            <a href={`/api/archivos/${p.id}`} target="_blank" rel="noreferrer" className="btn-primary" style={{ padding: '.25rem .7rem', fontSize: '.8rem' }}>Abrir en pantalla completa</a>
+                            <a href={`/api/archivos/${p.id}`} download={p.nombre || 'presupuesto.pdf'} className="btn-primary" style={{ padding: '.25rem .7rem', fontSize: '.8rem', background: 'var(--glass-bg)', color: 'white', border: '1px solid var(--glass-border)' }}>Descargar</a>
+                        </div>
+                        {/* El ticket es angosto y largo: se ajusta al ancho y se deja alto para verlo completo sin bajar */}
+                        <iframe src={`/api/archivos/${p.id}#view=FitH&toolbar=0`} title="Presupuesto" style={{ width: '100%', maxWidth: 520, height: '80vh', minHeight: 520, display: 'block', border: '1px solid var(--glass-border)', borderRadius: 8, background: '#fff' }} />
+                    </div>
                 )) : <p style={{ color: 'var(--text-muted)' }}>Todavía no hay PDF adjunto.</p>}
                 {editar && t.estado !== 'terminada' && (
                     <form action={adjuntarPresupuestoTurnoAction.bind(null, id)} style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap', alignItems: 'end', marginTop: '.6rem' }}>
