@@ -8,7 +8,7 @@ import { fechaAR } from '@/lib/tiempo';
 export const dynamic = 'force-dynamic';
 
 export default async function NuevoTurno({ searchParams }: { searchParams: Promise<{ fecha?: string; vehiculo?: string; error?: string }> }) {
-    const ses = await requireSesion('agenda.editar');
+    const ses = await requireSesion('agenda.crear');
     const sp = await searchParams;
     const vehiculos = await getVehiculos();
     const tecnicos = tecnicosActivos();

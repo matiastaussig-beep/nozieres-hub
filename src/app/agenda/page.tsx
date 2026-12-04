@@ -57,7 +57,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
                     <Link href={`/agenda?fecha=${sumarDias(fecha, -1)}`} className="btn-primary" style={{ background: 'var(--glass-bg)', color: 'white', border: '1px solid var(--glass-border)' }}><ChevronLeft size={16} /></Link>
                     <Link href="/agenda" className="btn-primary" style={{ background: 'var(--glass-bg)', color: 'white', border: '1px solid var(--glass-border)' }}>Hoy</Link>
                     <Link href={`/agenda?fecha=${sumarDias(fecha, 1)}`} className="btn-primary" style={{ background: 'var(--glass-bg)', color: 'white', border: '1px solid var(--glass-border)' }}><ChevronRight size={16} /></Link>
-                    {can(ses.rol, 'agenda.editar') && <Link href={`/agenda/nuevo?fecha=${fecha}`} className="btn-primary"><PlusCircle size={16} /> Nuevo turno</Link>}
+                    {can(ses.rol, 'agenda.crear') && <Link href={`/agenda/nuevo?fecha=${fecha}`} className="btn-primary"><PlusCircle size={16} /> Nuevo turno</Link>}
                 </div>
             </div>
             {sp.ok && <p style={{ color: '#4ade80' }}>✓ Guardado.</p>}

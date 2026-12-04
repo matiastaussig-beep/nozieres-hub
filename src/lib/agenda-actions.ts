@@ -8,7 +8,7 @@ import { guardarArchivo } from './files';
 import { encolarMensajeCliente } from './mensajes';
 
 export async function crearTurnoAction(formData: FormData): Promise<void> {
-    const ses = await requirePermiso('agenda.editar');
+    const ses = await requirePermiso('agenda.crear');
     const sucursal_id = Number(formData.get('sucursal_id')) || ses.sucursalActivaId;
     if (!sucursal_id || !puedeVerSucursal(ses, sucursal_id)) redirect('/agenda?error=sucursal');
     const fecha = String(formData.get('fecha') || '');
