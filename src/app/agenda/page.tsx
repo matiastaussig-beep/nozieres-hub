@@ -7,6 +7,7 @@ import { cancelarTurnoAction } from '@/lib/agenda-actions';
 import db from '@/lib/db';
 import { requireSesion, sucursalesVisibles, can } from '@/lib/auth';
 import { fechaAR, sumarDias } from '@/lib/tiempo';
+import { rangoUTC } from '@/lib/informe';
 import { ESTADO_CLASE, ESTADO_LABEL } from '@/lib/queries';
 import AvisoWhatsApp from '@/components/AvisoWhatsApp';
 
@@ -37,6 +38,12 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
         SELECT o.id, o.tecnico_asignado, o.hora_ingreso, o.presupuesto_nro, v.patente, v.marca, v.modelo, c.nombre cliente_nombre
         FROM ordenes_trabajo o JOIN vehiculos v ON v.id = o.vehiculo_id JOIN clientes c ON c.id = v.cliente_id
         WHERE o.estado = 'en_proceso' AND o.turno_id IS NULL AND o.sucursal_id IN (${sucs.map(() => '?').join(',')}) ORDER BY o.iniciada_at`).all(...sucs) as any[] : [];
+    // Órdenes sin turno que se terminaron ese día: también quedan visibles en "Terminada"
+    const rg = rangoUTC(fecha);
+    const terminadasSinTurno = db.prepare(`
+        SELECT o.id, o.tecnico_asignado, o.hora_ingreso, o.hora_fin_real, o.presupuesto_nro, v.patente, v.marca, v.modelo, c.nombre cliente_nombre
+        FROM ordenes_trabajo o JOIN vehiculos v ON v.id = o.vehiculo_id JOIN clientes c ON c.id = v.cliente_id
+        WHERE o.estado = 'terminada' AND o.turno_id IS NULL AND o.cerrada_at >= ? AND o.cerrada_at < ? AND o.sucursal_id IN (${sucs.map(() => '?').join(',')}) ORDER BY o.cerrada_at`).all(rg.desdeISO, rg.hastaISO, ...sucs) as any[];
     const cols: [string, string][] = [['en_espera', 'En espera'], ['en_proceso', 'En proceso'], ['terminada', 'Terminada']];
     const fechaLarga = new Date(fecha + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -68,7 +75,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1rem', width: '100%', alignItems: 'start' }}>
                 {cols.map(([est, titulo]) => {
                     const items = turnos.filter(t => t.estado === est);
-                    const extra = est === 'en_proceso' ? sinTurno : [];
+                    const extra = est === 'en_proceso' ? sinTurno : est === 'terminada' ? terminadasSinTurno : [];
                     return (
                         <div key={est} className="card">
                             <h3 style={{ marginBottom: '.7rem', display: 'flex', justifyContent: 'space-between' }}><span className={`badge ${ESTADO_CLASE[est]}`}>{titulo}</span><span style={{ color: 'var(--text-muted)' }}>{items.length + extra.length}</span></h3>
@@ -94,7 +101,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
                                 ))}
                                 {extra.map(o => (
                                     <div key={`o${o.id}`} style={{ border: '1px dashed var(--glass-border)', borderRadius: 10, padding: '.6rem .7rem' }}>
-                                        <b><Car size={13} /> {o.patente}</b> <span style={{ fontSize: '.8rem', color: 'var(--text-muted)' }}>· ingresó {o.hora_ingreso} (sin turno)</span>
+                                        <b><Car size={13} /> {o.patente}</b> <span style={{ fontSize: '.8rem', color: 'var(--text-muted)' }}>· ingresó {o.hora_ingreso}{o.hora_fin_real ? ` · terminó ${o.hora_fin_real}` : ''} (sin turno)</span>
                                         <div style={{ fontSize: '.85rem', color: 'var(--text-muted)' }}>{[o.marca, o.modelo].filter(Boolean).join(' ')} · {o.cliente_nombre}</div>
                                         <Link href={`/ordenes/${o.id}`} className="btn-primary" style={{ marginTop: '.4rem', padding: '.25rem .6rem', fontSize: '.78rem' }}>Orden #{o.id}</Link>
                                     </div>
