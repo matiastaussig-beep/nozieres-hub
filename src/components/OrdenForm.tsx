@@ -48,7 +48,7 @@ interface OrdenTrabajo {
 
 interface TurnoPre { id: number; vehiculo_id: number | null; tecnico: string | null; presupuesto_nro: string | null; motivo: string | null }
 
-export default function OrdenForm({ vehiculos, onSubmit, initialData, sucursalId, tecnicos: listaTecnicos = [], turno, completar = false }: { vehiculos: Vehiculo[], onSubmit: (formData: FormData) => Promise<void>, initialData?: OrdenTrabajo, sucursalId?: number | null, tecnicos?: string[], turno?: TurnoPre | null, completar?: boolean }) {
+export default function OrdenForm({ vehiculos, onSubmit, initialData, sucursalId, tecnicos: listaTecnicos = [], turno, completar = false, borradorServidor = null }: { vehiculos: Vehiculo[], onSubmit: (formData: FormData) => Promise<void>, initialData?: OrdenTrabajo, sucursalId?: number | null, tecnicos?: string[], turno?: TurnoPre | null, completar?: boolean, borradorServidor?: { t: number; v: Record<string, string | boolean> } | null }) {
     // Próximo service: se completa solo con el kilometraje + 10.000 (en el 95% de las órdenes es así); si el técnico lo cambia a mano, se respeta
     const [km, setKm] = useState<string>(String(initialData?.kilometraje || ''));
     const [proxKm, setProxKm] = useState<string>(String(initialData?.proximo_servicio_km || ''));
@@ -93,7 +93,7 @@ export default function OrdenForm({ vehiculos, onSubmit, initialData, sucursalId
 
     return (
         <form action={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            {initialData?.id ? <Borrador clave={`orden-${initialData.id}-${completar ? 'completar' : 'editar'}`} /> : null}
+            {initialData?.id ? <Borrador clave={`orden-${initialData.id}-${completar ? 'completar' : 'editar'}`} ordenId={initialData.id} modo={completar ? 'completar' : 'editar'} servidor={borradorServidor} /> : null}
             <input type="hidden" name="sucursal_id" value={sucursalId ?? ""} />
             {turno && <input type="hidden" name="turno_id" value={turno.id} />}
 

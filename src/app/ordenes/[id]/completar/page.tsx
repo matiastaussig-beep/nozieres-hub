@@ -5,6 +5,7 @@ import { requireSesion, puedeVerSucursal } from '@/lib/auth';
 import OrdenForm from '@/components/OrdenForm';
 import PresupuestoVisor from '@/components/PresupuestoVisor';
 import { listarArchivos } from '@/lib/files';
+import { leerBorradorOrden } from '@/lib/borradores';
 import { notFound, redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +31,7 @@ export default async function CompletarOrdenPage({ params }: { params: Promise<{
                 {pdfs.length > 0 && <PresupuestoVisor pdfs={pdfs} />}
                 <div className="hero-glass completar-form" style={{ width: '100%', textAlign: 'left', padding: '2rem' }}>
                     {pdfs.length === 0 && <p style={{ fontSize: '.85rem', color: 'var(--text-muted)', marginTop: 0 }}>Esta orden no tiene presupuesto adjunto. Si lo necesitás a la vista, adjuntalo abajo en "Presupuesto en PDF" y se verá al guardar.</p>}
-                    <OrdenForm vehiculos={vehiculos} onSubmit={onSubmit} initialData={orden as any} sucursalId={orden.sucursal_id} tecnicos={tecnicosActivos()} completar />
+                    <OrdenForm vehiculos={vehiculos} onSubmit={onSubmit} initialData={orden as any} sucursalId={orden.sucursal_id} tecnicos={tecnicosActivos()} completar borradorServidor={leerBorradorOrden(ordenId, 'completar')} />
                 </div>
             </div>
         </main>

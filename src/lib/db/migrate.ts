@@ -221,6 +221,11 @@ const migrations: Array<(db: Database.Database) => void> = [
         db.prepare('INSERT OR IGNORE INTO configuracion (clave, valor, descripcion) VALUES (?,?,?)')
             .run('plantilla_turno_confirmado', 'Hola {cliente}! Tu turno quedó confirmado: {fecha} a las {hora} en {sucursal} para tu {vehiculo} ({patente}). Te esperamos! Si no podés venir, avisanos por acá.', 'Turno confirmado (al agendar)');
     },
+    // v7: borradores de orden en el servidor (lo cargado se puede retomar desde cualquier equipo)
+    (db) => {
+        db.exec(`CREATE TABLE IF NOT EXISTS orden_borradores (
+            clave TEXT PRIMARY KEY, datos TEXT NOT NULL, actualizado TEXT NOT NULL, usuario_id INTEGER)`);
+    },
 ];
 
 export function runMigrations(db: Database.Database) {

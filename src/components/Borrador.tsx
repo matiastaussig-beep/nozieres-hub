@@ -1,12 +1,15 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { guardarBorradorOrdenAction, borrarBorradorOrdenAction } from '@/lib/taller-actions';
 
 // Guarda en este equipo lo que se va cargando en el formulario. Si algo falla al guardar o se cierra la pantalla,
 // al volver a abrirlo se recupera todo. No toca la base de datos ni envía nada al servidor.
 const PREFIJO = 'borrador:';
 const VIDA_MS = 3 * 24 * 3600 * 1000;
 
-export default function Borrador({ clave }: { clave: string }) {
+type Datos = { t: number; v: Record<string, string | boolean> };
+
+export default function Borrador({ clave, ordenId, modo, servidor }: { clave: string; ordenId?: number; modo?: 'completar' | 'editar'; servidor?: Datos | null }) {
     const ancla = useRef<HTMLSpanElement>(null);
     const [recuperado, setRecuperado] = useState(false);
     const k = PREFIJO + clave;
@@ -46,9 +49,12 @@ export default function Borrador({ clave }: { clave: string }) {
 
         // Recuperar
         try {
-            const raw = localStorage.getItem(k);
-            if (raw) {
-                const { v } = JSON.parse(raw) as { v: Record<string, string | boolean> };
+            // Se usa el más reciente entre lo guardado en este equipo y lo guardado en el servidor (otro equipo)
+            let local: Datos | null = null;
+            try { const raw = localStorage.getItem(k); if (raw) local = JSON.parse(raw) as Datos; } catch { /* */ }
+            const elegido = local && servidor ? (servidor.t > local.t ? servidor : local) : (local || servidor || null);
+            if (elegido) {
+                const v = elegido.v;
                 let alguno = false;
                 for (const el of campos()) {
                     const e = el as HTMLInputElement;
@@ -64,6 +70,7 @@ export default function Borrador({ clave }: { clave: string }) {
 
         // Guardar mientras se escribe
         let espera: ReturnType<typeof setTimeout> | undefined;
+        let espSrv: ReturnType<typeof setTimeout> | undefined;
         const guardar = () => {
             clearTimeout(espera);
             espera = setTimeout(() => {
@@ -75,15 +82,20 @@ export default function Borrador({ clave }: { clave: string }) {
                         else v[e.name] = e.value;
                     }
                     localStorage.setItem(k, JSON.stringify({ t: Date.now(), v }));
+                    if (ordenId && modo) { clearTimeout(espSrv); espSrv = setTimeout(() => { guardarBorradorOrdenAction(ordenId, modo, v).catch(() => { /* sin conexión: queda en este equipo */ }); }, 1500); }
                 } catch { /* sin espacio o sin acceso: no pasa nada */ }
             }, 600);
         };
         form.addEventListener('input', guardar);
         form.addEventListener('change', guardar);
-        return () => { clearTimeout(espera); form.removeEventListener('input', guardar); form.removeEventListener('change', guardar); };
+        return () => { clearTimeout(espera); clearTimeout(espSrv); form.removeEventListener('input', guardar); form.removeEventListener('change', guardar); };
     }, [k]);
 
-    const descartar = () => { try { localStorage.removeItem(k); } catch { /* */ } window.location.reload(); };
+    const descartar = async () => {
+        try { localStorage.removeItem(k); } catch { /* */ }
+        if (ordenId && modo) { try { await borrarBorradorOrdenAction(ordenId, modo); } catch { /* */ } }
+        window.location.reload();
+    };
 
     return (
         <span ref={ancla} style={{ display: 'contents' }}>

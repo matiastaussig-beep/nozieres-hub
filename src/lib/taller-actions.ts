@@ -97,6 +97,7 @@ export async function completarOrdenAction(id: number, formData: FormData): Prom
         .run(d.kilometraje, d.observaciones_cliente, d.tecnico_asignado, d.aceite, d.filtros, d.proximo_servicio_km, d.proximo_servicio_fecha,
             d.presupuesto_nro, d.servicios_autos, d.servicios_camioneta, d.servicios_camion, d.complementos, d.observaciones_cliente, d.tecnico_asignado,
             d.hora_estimada_fin, d.observaciones_tecnicas, d.complementos_adicionales, d.checklist, id);
+    db.prepare('DELETE FROM orden_borradores WHERE clave LIKE ?').run(`orden-${id}-%`);
     let err = '';
     try { await adjuntarFotos(formData, id, ses.id); } catch (e: any) { err = e.message || 'No se pudo guardar un archivo'; }
     // La firma del cliente se toma en esta misma pantalla (si vino dibujada)
@@ -139,6 +140,7 @@ export async function editarOrdenAction(id: number, formData: FormData): Promise
         db.prepare('INSERT INTO modificaciones_orden (orden_id, usuario_nombre, causa) VALUES (?,?,?)').run(id, ses.nombre, causa);
     })();
     try { await adjuntarFotos(formData, id, ses.id); } catch { /* los archivos se pueden volver a subir */ }
+    db.prepare('DELETE FROM orden_borradores WHERE clave LIKE ?').run(`orden-${id}-%`);
     revalidatePath('/ordenes'); revalidatePath(`/ordenes/${id}`);
     redirect(`/ordenes/${id}`);
 }
@@ -208,4 +210,24 @@ export async function firmarOrdenAction(id: number, formData: FormData): Promise
     db.prepare('UPDATE ordenes_trabajo SET firma_cliente = ?, firma_at = ? WHERE id = ?').run(`/api/archivos/${aid}`, new Date().toISOString(), id);
     revalidatePath(`/ordenes/${id}`);
     redirect(`/ordenes/${id}?firmada=1#cierre`);
+}
+
+
+export async function guardarBorradorOrdenAction(ordenId: number, modo: string, v: Record<string, string | boolean>): Promise<void> {
+    if (modo !== 'completar' && modo !== 'editar') return;
+    const ses = await requirePermiso(modo === 'editar' ? 'ordenes.editar' : 'ordenes.abrir');
+    const o = db.prepare('SELECT sucursal_id FROM ordenes_trabajo WHERE id = ?').get(ordenId) as { sucursal_id: number } | undefined;
+    if (!o || !puedeVerSucursal(ses, o.sucursal_id)) return;
+    const txt = JSON.stringify(v || {});
+    if (txt.length > 200000) return;
+    db.prepare(`INSERT INTO orden_borradores (clave, datos, actualizado, usuario_id) VALUES (?,?,?,?)
+                ON CONFLICT(clave) DO UPDATE SET datos = excluded.datos, actualizado = excluded.actualizado, usuario_id = excluded.usuario_id`)
+        .run(`orden-${ordenId}-${modo}`, txt, new Date().toISOString(), ses.id);
+}
+
+export async function borrarBorradorOrdenAction(ordenId: number, modo: string): Promise<void> {
+    const ses = await requirePermiso(modo === 'editar' ? 'ordenes.editar' : 'ordenes.abrir');
+    const o = db.prepare('SELECT sucursal_id FROM ordenes_trabajo WHERE id = ?').get(ordenId) as { sucursal_id: number } | undefined;
+    if (!o || !puedeVerSucursal(ses, o.sucursal_id)) return;
+    db.prepare('DELETE FROM orden_borradores WHERE clave = ?').run(`orden-${ordenId}-${modo === 'editar' ? 'editar' : 'completar'}`);
 }

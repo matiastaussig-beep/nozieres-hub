@@ -1,5 +1,6 @@
 import { getOrdenById, getVehiculos } from '@/lib/actions';
 import { editarOrdenAction } from '@/lib/taller-actions';
+import { leerBorradorOrden } from '@/lib/borradores';
 import { tecnicosActivos } from '@/lib/queries';
 import { requireSesion, puedeVerSucursal } from '@/lib/auth';
 import OrdenForm from '@/components/OrdenForm';
@@ -23,7 +24,7 @@ export default async function EditarOrdenPage({ params }: { params: Promise<{ id
                 </div>
             </div>
             <div className="hero-glass" style={{ maxWidth: 900, width: '100%', textAlign: 'left', padding: '2rem' }}>
-                <OrdenForm vehiculos={vehiculos} onSubmit={onSubmit} initialData={orden as any} sucursalId={orden.sucursal_id} tecnicos={tecnicosActivos()} />
+                <OrdenForm vehiculos={vehiculos} onSubmit={onSubmit} initialData={orden as any} sucursalId={orden.sucursal_id} tecnicos={tecnicosActivos()} borradorServidor={leerBorradorOrden(ordenId, 'editar')} />
             </div>
         </main>
     );
