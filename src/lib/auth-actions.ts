@@ -19,11 +19,6 @@ export async function loginAction(formData: FormData): Promise<void> {
     const h = await headers();
     const ip = (h.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
 
-    // Freno a intentos repetidos: 8 fallos en 15 minutos para el mismo usuario o IP
-    const fallos = (db.prepare(`SELECT COUNT(*) c FROM sesiones_log WHERE ok = 0 AND fecha > datetime('now','-15 minutes') AND (username = ? OR ip = ?)`)
-        .get(username, ip) as { c: number }).c;
-    if (fallos >= 8) redirect('/login?error=bloqueado');
-
     const u = db.prepare('SELECT id, password_hash, activo FROM usuarios WHERE lower(username) = ?').get(username) as
         { id: number; password_hash: string; activo: number } | undefined;
     const ok = !!u && !!u.activo && verifyPassword(password, u.password_hash);

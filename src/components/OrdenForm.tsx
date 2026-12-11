@@ -397,7 +397,7 @@ export default function OrdenForm({ vehiculos, onSubmit, initialData, sucursalId
             {completar && (
                 <div style={{ background: 'rgba(245, 180, 0, 0.05)', padding: '1.2rem', borderRadius: 'var(--radius-md)', border: '1px solid rgba(245, 180, 0, 0.3)' }}>
                     <h3 style={{ borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem', marginBottom: '.6rem', color: 'var(--accent)' }}>✍️ Firma del cliente</h3>
-                    <p style={{ fontSize: '.8rem', color: 'var(--text-muted)', marginBottom: '.8rem' }}>Con el trabajo ya cargado, el cliente firma acá con el dedo (o lápiz): declara que se le explicó el trabajo, los productos usados y las observaciones, y que recibe su vehículo conforme. Si todavía no está, podés guardar sin firma y firmar después en la orden.</p>
+                    <p style={{ fontSize: '.8rem', color: 'var(--text-muted)', marginBottom: '.8rem' }}>Con el trabajo ya cargado, el cliente firma acá con el dedo (o lápiz): declara que se le explicó el trabajo, los productos usados y las observaciones, y que recibe su vehículo conforme. La firma es opcional: si el cliente no firma, la orden se termina igual. Al guardar, la orden queda terminada.</p>
                     <SignatureCanvas />
                 </div>
             )}
@@ -420,7 +420,7 @@ export default function OrdenForm({ vehiculos, onSubmit, initialData, sucursalId
                     Cancelar
                 </Link>
                 <button type="submit" className="btn-primary">
-                    <Save size={18} /> {isEditing ? 'Guardar Cambios' : completar ? 'Guardar datos de la orden' : 'Abrir orden (queda en proceso)'}
+                    <Save size={18} /> {isEditing ? 'Guardar Cambios' : completar ? 'Guardar y terminar orden' : 'Abrir orden (queda en proceso)'}
                 </button>
             </div>
         </form>

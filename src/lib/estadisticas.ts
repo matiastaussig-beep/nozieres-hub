@@ -43,6 +43,14 @@ export function getDiasHabiles(year: number, month: number) {
     return diasHabiles;
 }
 
+// Los tipos de vehículo vienen escritos de varias formas ("auto", "Camión", "pick-up"): se unifican en tres.
+const tipoCanon = (t?: string | null): 'Auto' | 'Camioneta' | 'Camion' => {
+    const x = String(t || 'Auto').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (x.startsWith('camioneta') || x.startsWith('pick')) return 'Camioneta';
+    if (x.startsWith('cami')) return 'Camion';
+    return 'Auto';
+};
+
 export async function getDashboardStats(selectedMonth?: string, sucursales: number[] = []) {
     const ids = sucursales.filter(n => Number.isInteger(n));
     const OT = `(SELECT * FROM ordenes_trabajo WHERE estado = 'terminada'${ids.length ? ` AND sucursal_id IN (${ids.join(',')})` : ''})`;
@@ -61,8 +69,7 @@ export async function getDashboardStats(selectedMonth?: string, sucursales: numb
         'Auto': 0, 'Camioneta': 0, 'Camion': 0
     };
     (vehiculosPorTipoRaw as any[]).forEach(row => {
-        const t = row.tipo_vehiculo === 'Camión' ? 'Camion' : (row.tipo_vehiculo || 'Auto');
-        vehiculosPorTipo[t as keyof typeof vehiculosPorTipo] += row.cantidad;
+        vehiculosPorTipo[tipoCanon(row.tipo_vehiculo)] += row.cantidad;
     });
 
     // 2. Evolución histórica (Agrupada por MES)
@@ -125,7 +132,7 @@ export async function getDashboardStats(selectedMonth?: string, sucursales: numb
 
             // Descartar si el error es grosero (más de 10 horas ej cerraron la pestaña y volvieron al día ss)
             if (diff < 600) {
-                const tipo = row.tipo_vehiculo === 'Camión' ? 'Camion' : (row.tipo_vehiculo || 'Auto');
+                const tipo = tipoCanon(row.tipo_vehiculo);
                 if (statsTiempos[tipo]) {
                     statsTiempos[tipo].totalMin += diff;
                     statsTiempos[tipo].count++;

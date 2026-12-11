@@ -84,7 +84,7 @@ export async function recibirTurnoAction(turnoId: number, _f?: FormData): Promis
     await abrirOrdenAction(fd);
 }
 
-/** Completar los datos de una orden ya abierta (servicios, aceites, filtros, fotos). No pide "causa": es parte del trabajo normal. */
+/** Completar los datos de una orden ya abierta (servicios, aceites, filtros, fotos, firma opcional) y terminarla en el mismo paso. */
 export async function completarOrdenAction(id: number, formData: FormData): Promise<void> {
     const ses = await requirePermiso('ordenes.abrir');
     const o = db.prepare('SELECT id, sucursal_id, estado, vehiculo_id FROM ordenes_trabajo WHERE id = ?').get(id) as { id: number; sucursal_id: number; estado: string; vehiculo_id: number } | undefined;
@@ -105,8 +105,19 @@ export async function completarOrdenAction(id: number, formData: FormData): Prom
         const aid = guardarBuffer(png, 'png', 'image/png', 'firma.png', 'firma', { ordenId: id }, ses.id);
         db.prepare('UPDATE ordenes_trabajo SET firma_cliente = ?, firma_at = ? WHERE id = ?').run(`/api/archivos/${aid}`, new Date().toISOString(), id);
     }
-    revalidatePath('/ordenes'); revalidatePath(`/ordenes/${id}`);
-    redirect(`/ordenes/${id}?completada=1${png ? '&firmada=1' : ''}${err ? `&aviso=${encodeURIComponent(err)}` : ''}#${png ? 'cierre' : 'firma'}`);
+    // Al guardar, la orden queda terminada (ya no hay un tercer paso). La firma es opcional.
+    const cli = db.prepare('SELECT o.proximo_servicio_fecha pf, v.cliente_id FROM ordenes_trabajo o JOIN vehiculos v ON v.id = o.vehiculo_id WHERE o.id = ?').get(id) as { pf: string | null; cliente_id: number };
+    const ahora = new Date();
+    const proxFecha = cli.pf || sumarMeses(fechaAR(), Number(cfg('proximo_service_meses', '6')) || 6);
+    db.transaction(() => {
+        db.prepare(`UPDATE ordenes_trabajo SET estado='terminada', cerrada_at=?, cerrada_por=?, hora_fin_real=?, proximo_servicio_fecha=? WHERE id=? AND estado != 'terminada'`)
+            .run(ahora.toISOString(), ses.id, horaAR(ahora), proxFecha, id);
+        db.prepare(`UPDATE turnos SET estado='terminada' WHERE orden_id = ?`).run(id);
+        acreditarPuntosOrden(id);
+    })();
+    encolarMensajeCliente('auto_listo', { cliente_id: cli.cliente_id, orden_id: id, sucursal_id: o.sucursal_id }, `listo:${id}`);
+    revalidatePath('/ordenes'); revalidatePath(`/ordenes/${id}`); revalidatePath('/agenda');
+    redirect(`/ordenes/${id}?cerrada=1&avisar=listo${err ? `&aviso=${encodeURIComponent(err)}` : ''}`);
 }
 
 /** Edición de datos de una orden (queda registrada quién y por qué). */
