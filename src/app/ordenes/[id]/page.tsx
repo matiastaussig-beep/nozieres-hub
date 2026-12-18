@@ -45,6 +45,7 @@ export default async function OrdenDetalle({ params, searchParams }: { params: P
                 <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
                     {abierta && can(ses.rol, 'ordenes.abrir') && <Link href={`/ordenes/${id}/completar`} className="btn-primary"><Edit size={18} /> Completar y terminar</Link>}
                     <Link href={`/ordenes/${id}/imprimir`} className="btn-primary" style={{ background: 'var(--glass-bg)', color: 'white', border: '1px solid var(--glass-border)' }}><FileText size={18} /> Ficha / imprimir</Link>
+                    {!abierta && <Link href={`/ordenes/${id}/etiqueta`} className="btn-primary" style={{ background: 'var(--glass-bg)', color: 'white', border: '1px solid var(--glass-border)' }}><FileText size={18} /> Etiqueta QR</Link>}
                     <Link href={`/ordenes/${id}/caja`} className="btn-primary" style={{ background: 'var(--glass-bg)', color: 'white', border: '1px solid var(--glass-border)' }}><PackageSearch size={18} /> Control de caja</Link>
                     {can(ses.rol, 'ordenes.editar') && <Link href={`/ordenes/${id}/editar`} className="btn-primary" style={{ background: 'var(--glass-bg)', color: 'white', border: '1px solid var(--glass-border)' }}><Edit size={18} /> Editar</Link>}
                     {!abierta && can(ses.rol, 'puntos.canje') && <Link href={`/ordenes/${id}/canje`} className="btn-primary" style={{ background: 'var(--glass-bg)', color: 'white', border: '1px solid var(--glass-border)' }}><Award size={18} /> Puntos</Link>}
