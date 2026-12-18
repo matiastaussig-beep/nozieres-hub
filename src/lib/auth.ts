@@ -27,6 +27,7 @@ const PERMISOS: Record<string, Rol[]> = {
     'clientes.editar':  ['administrador', 'vendedor', 'cajera'],
     'vehiculos.ver':    ['administrador', 'vendedor', 'cajera', 'tecnico'],
     'vehiculos.editar': ['administrador', 'vendedor', 'cajera'],
+    'vehiculos.corregir': ['administrador'],   // corregir marca, modelo, año, tipo y dominio de un vehículo ya cargado
     'agenda.ver':       ['administrador', 'vendedor', 'cajera', 'tecnico'],
     'agenda.crear':     ['administrador', 'vendedor', 'cajera', 'tecnico'],   // cargar turnos nuevos (el técnico también)
     'agenda.editar':    ['administrador', 'vendedor', 'cajera'],

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import db from '@/lib/db';
 import { getSesion, can } from '@/lib/auth';
 import { getClientes } from '@/lib/actions';
-import { transferirVehiculoAction } from '@/lib/vehiculo-actions';
+import { transferirVehiculoAction, corregirVehiculoAction } from '@/lib/vehiculo-actions';
 import SearchableSelect from '@/components/SearchableSelect';
 import { fechaCorta } from '@/lib/tiempo';
 import { tokenCertificado, baseUrl } from '@/lib/mensajes';
@@ -35,6 +35,7 @@ export default async function HistorialVehiculoPage({ params, searchParams }: { 
     const historial = await getHistorialVehiculo(vehiculo.id);
     const titulares = db.prepare(`SELECT p.*, c.nombre, c.id cid FROM vehiculo_propietarios p JOIN clientes c ON c.id = p.cliente_id WHERE p.vehiculo_id = ? ORDER BY p.desde DESC, p.id DESC`).all(vehiculo.id) as any[];
     const puedeTransferir = can(ses?.rol, 'vehiculos.editar');
+    const puedeCorregir = can(ses?.rol, 'vehiculos.corregir');
     const clientes = puedeTransferir ? await getClientes() : [];
     const certToken = tokenCertificado(vehiculo.id);
 
@@ -235,8 +236,29 @@ export default async function HistorialVehiculoPage({ params, searchParams }: { 
                 )}
             </div>
 
+            {sp.ok === 'corregido' && <p style={{ color: '#4ade80' }}>✓ Datos del vehículo corregidos. El historial y los titulares no cambiaron.</p>}
+            {sp.error === 'corregir' && <p style={{ color: '#f87171' }}>⚠️ Completá dominio, marca y modelo.</p>}
+            {sp.error === 'anio' && <p style={{ color: '#f87171' }}>⚠️ El año no parece válido.</p>}
+            {sp.error === 'patente' && <p style={{ color: '#f87171' }}>⚠️ Ya existe otro vehículo con ese dominio.</p>}
+            {puedeCorregir && (
+                <details className="hero-glass" style={{ width: '100%', padding: '1rem 1.2rem', marginBottom: '1rem', textAlign: 'left' }}>
+                    <summary style={{ cursor: 'pointer', color: 'var(--accent)', fontWeight: 600 }}>✏️ Corregir datos del vehículo (marca, modelo, año, tipo, dominio)</summary>
+                    <form action={corregirVehiculoAction.bind(null, vehiculo.id)} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: '.8rem', marginTop: '.8rem', alignItems: 'end' }}>
+                        <div className="form-group" style={{ marginBottom: 0 }}><label>Dominio</label><input className="form-input" name="patente" defaultValue={vehiculo.patente} required style={{ textTransform: 'uppercase' }} /></div>
+                        <div className="form-group" style={{ marginBottom: 0 }}><label>Marca</label><input className="form-input" name="marca" defaultValue={vehiculo.marca ?? ''} required /></div>
+                        <div className="form-group" style={{ marginBottom: 0 }}><label>Modelo</label><input className="form-input" name="modelo" defaultValue={vehiculo.modelo ?? ''} required /></div>
+                        <div className="form-group" style={{ marginBottom: 0 }}><label>Año</label><input className="form-input" name="anio" type="number" defaultValue={vehiculo.anio ?? ''} /></div>
+                        <div className="form-group" style={{ marginBottom: 0 }}><label>Tipo</label>
+                            <select className="form-input" name="tipo_vehiculo" defaultValue={/camioneta/i.test(vehiculo.tipo_vehiculo ?? '') ? 'Camioneta' : /cami[oó]n/i.test(vehiculo.tipo_vehiculo ?? '') ? 'Camion' : 'Auto'}>
+                                <option value="Auto">Auto</option><option value="Camioneta">Camioneta</option><option value="Camion">Camión</option>
+                            </select></div>
+                        <button className="btn-primary" type="submit">Guardar cambios</button>
+                    </form>
+                    <p style={{ fontSize: '.78rem', color: 'var(--text-muted)', marginTop: '.6rem' }}>Corrige sólo los datos del vehículo. Las órdenes, el historial y los titulares quedan como están.</p>
+                </details>
+            )}
             {sp.ok === 'transfer' && <p style={{ color: '#4ade80' }}>✓ Traspaso registrado. El historial quedó con el dominio y ahora lo ve el nuevo titular.</p>}
-            {sp.error && <p style={{ color: '#f87171' }}>⚠️ {sp.error === 'mismo' ? 'Ya es el titular actual.' : 'Indicá el nombre del nuevo titular.'}</p>}
+            {sp.error && !['corregir','anio','patente'].includes(sp.error) && <p style={{ color: '#f87171' }}>⚠️ {sp.error === 'mismo' ? 'Ya es el titular actual.' : 'Indicá el nombre del nuevo titular.'}</p>}
             <div className="hero-glass" style={{ width: '100%', padding: '1.2rem', marginTop: '1rem', textAlign: 'left' }}>
                 <h3 style={{ marginBottom: '.6rem' }}>Titulares del dominio</h3>
                 {titulares.map(t => (
